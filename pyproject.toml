@@ -1,0 +1,39 @@
+[project]
+name = "dnd-app"
+version = "0"
+description = "Search interface layer for Realms Unknown."
+readme = "README.md"
+authors = [
+    { name = "Tristan Bonaobra", email = "316808543+tristan-bonaobra@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "dotenv>=0.9.9",
+    "ollama>=0.6.2",
+    "pandas>=3.0.5",
+    "pdfplumber>=0.11.10",
+    "psycopg2>=2.9.13",
+    "sqlalchemy>=2.0.52",
+    "tabulate>=0.10.0",
+]
+
+[project.scripts]
+dnd-app = "dnd_ingest:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "deptry>=0.25.1",
+    "mypy>=2.3.1",
+    "types-pyyaml>=6.0.12.20260906",
+    "types-requests>=2.33.0.20260906",
+]
+
+[tool.deptry]
+known_first_party = ["dnd_ingest", "dnd_app"]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["psycopg2", "tabulate"]
