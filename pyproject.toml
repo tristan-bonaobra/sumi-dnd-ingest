@@ -1,8 +1,5 @@
 [project]
 name = "dnd_ingest"
-version = "0"
-description = "Search interface layer for Realms Unknown."
-readme = "README.md"
 authors = [
     { name = "Tristan Bonaobra", email = "316808543+tristan-bonaobra@users.noreply.github.com" }
 ]
