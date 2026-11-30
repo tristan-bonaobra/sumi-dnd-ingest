@@ -1,5 +1,6 @@
 [project]
 name = "dnd_ingest"
+version = "v2.0.0"
 authors = [
     { name = "Tristan Bonaobra", email = "316808543+tristan-bonaobra@users.noreply.github.com" }
 ]
