@@ -1,5 +1,5 @@
 [project]
-name = "dnd-app"
+name = "dnd_ingest
 version = "0"
 description = "Search interface layer for Realms Unknown."
 readme = "README.md"
@@ -33,7 +33,7 @@ dev = [
 ]
 
 [tool.deptry]
-known_first_party = ["dnd_ingest", "dnd_app"]
+known_first_party = ["dnd_ingest"]
 
 [tool.deptry.per_rule_ignores]
 DEP002 = ["psycopg2", "tabulate"]
