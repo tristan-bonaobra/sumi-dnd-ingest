@@ -353,8 +353,8 @@ wheels = [
 ]
 
 [[package]]
-name = "dnd-app"
-version = "0"
+name = "dnd-ingest"
+version = "2.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "dotenv" },
