@@ -1,5 +1,5 @@
 [project]
-name = "dnd_ingest
+name = "dnd_ingest"
 version = "0"
 description = "Search interface layer for Realms Unknown."
 readme = "README.md"
