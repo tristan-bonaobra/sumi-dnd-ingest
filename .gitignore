@@ -1,4 +1,5 @@
 dm/
+extracted_images/
 
 # Environments & Secrets
 *.env*
