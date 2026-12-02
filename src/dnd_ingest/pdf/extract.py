@@ -314,8 +314,8 @@ def crop_whole_page_to_skill_column_views_on_card(page, card):
     right_view = page.crop(right_box)
     return left_view, right_view
 
-def crop_page_to_image(page, image):
-    box = (image["x0"], image["top"], image["x1"], image["bottom"])
+def crop_page_to_image(page, image, right_bump=0):
+    box = (image["x0"], image["top"], image["x1"] + right_bump, image["bottom"])
     box = clamp_box_to_page(box, page)
     view = page.crop(box)
     return view
