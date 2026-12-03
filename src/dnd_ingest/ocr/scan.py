@@ -62,7 +62,7 @@ def test():
 ## TEST 2
 ################################################################################################
 
-# Enums-ish
+# Enums-ish, templates
 
 StatType = Literal[
     "Strength",
@@ -73,113 +73,64 @@ StatType = Literal[
     "Charisma",
 ]
 
-# Helper funcs
+class ResourceSkillHidden(BaseModel):
+    is_field_visible: Literal[False]
 
-def clean_string(text):
-    return " ".join(text.split())
+class ResourceSkillVisible(BaseModel):
+    is_field_visible: Literal[True]
+    name: Optional[str] = Field(default=None)
+    cost: Optional[int] = Field(default=None)
+    description: Optional[str] = Field(default=None)
+
+class FreeSkillHidden(BaseModel):
+    is_field_visible: Literal[False]
+
+class FreeSkillVisible(BaseModel):
+    is_field_visible: Literal[True]
+    name: Optional[str] = Field(default=None)
+    description: Optional[str] = Field(default=None)
 
 # Reusable Base & Conditional Models
 
-TEMPLATE_FIELDS = {
-    "str": Field(default=None, description="Null if not visible."),
-    "int": Field(default=None, description="Null if not visible. Integer value only.")
-}
-
-class ResourceSkillHidden(BaseModel):
-    is_visible: Literal[False]
-
-class ResourceSkillVisible(BaseModel):
-    is_visible: Literal[True]
-    name: Optional[str] = TEMPLATE_FIELDS["str"]
-    cost: Optional[int] = TEMPLATE_FIELDS["int"]
-    description: Optional[str] = TEMPLATE_FIELDS["str"]
-
-class FreeSkillHidden(BaseModel):
-    is_visible: Literal[False]
-
-class FreeSkillVisible(BaseModel):
-    is_visible: Literal[True]
-    name: Optional[str] = TEMPLATE_FIELDS["str"]
-    description: Optional[str] = TEMPLATE_FIELDS["str"]
-
 class NotAClassOverview(BaseModel):
     is_class_overview: Literal[False]
+
+class Ability1FieldHidden(ResourceSkillHidden): pass
+class Ability1FieldVisible(ResourceSkillVisible): pass
+class Ability2FieldHidden(ResourceSkillHidden): pass
+class Ability2FieldVisible(ResourceSkillVisible): pass
+class Passive1FieldHidden(FreeSkillHidden): pass
+class Passive1FieldVisible(FreeSkillVisible): pass
+class Passive2FieldHidden(FreeSkillHidden): pass
+class Passive2FieldVisible(FreeSkillVisible): pass
+class FinalityFieldHidden(FreeSkillHidden): pass
+class FinalityFieldVisible(FreeSkillVisible): pass
+class BasicAttackFieldHidden(ResourceSkillHidden): pass
+class BasicAttackFieldVisible(ResourceSkillVisible): pass
 
 # Main Details
 
 class ClassOverviewDetails(BaseModel):
     is_class_overview: Literal[True]
-
-    reasoning_left: str = Field(
-        description="List the exact text visible in the large left card under each section: title, tagline, Main Stat, Sub Stats, and Main Role(s)."
-    )
-    class_name: Optional[str] = Field(
-        default=None,
-        description="Name of the class if shown, otherwise null."
-    )
-    class_description: Optional[str] = Field(
-        default=None,
-        description="The description written directly underneath the class name if shown, otherwise null."
-    )
-    main_stat: Optional[StatType] = Field(
-        default=None,
-        description="The main stat near the top-middle of the largest card if shown, otherwise null."
-    )
-    sub_stats: Optional[list[StatType]] = Field(
-        default=None,
-        max_length=2,
-        description="Stat names under the 'Sub Stats' heading (e.g., Constitution, Dexterity) in the upper-middle of the left card.",
-    )
-    main_roles: Optional[list[str]] = Field(
-        default=None,
-        max_length=3,
-        description="Role lines under the 'Main Role(s)' heading on the lower-left of the card (e.g., Physical DPS, Survivability).",
-    )
-    reasoning_right: str = Field(
-        description="List the exact skill names and costs under each right-hand card: Abilities, Passives, and Finality."
-    )
-    ability_1: Union[ResourceSkillHidden, ResourceSkillVisible] = Field(
-        discriminator="is_visible",
-        description='Set is_visible to True if 1 or more abilities are visible in the "Abilities" card (top right); otherwise False.'
-    )
-    ability_2: Union[ResourceSkillHidden, ResourceSkillVisible] = Field(
-        discriminator="is_visible",
-        description='Set is_visible to True if 2 or more abilities are visible in the "Abilities" card (top right); otherwise False.'
-    )
-    passive_1: Union[FreeSkillHidden, FreeSkillVisible] = Field(
-        discriminator="is_visible",
-        description='Set is_visible to True if 1 or more passives are visible in the "Passives" card (middle right); otherwise False.'
-    )
-    passive_2: Union[FreeSkillHidden, FreeSkillVisible] = Field(
-        discriminator="is_visible",
-        description='Set is_visible to True if 2 or more passives are visible in the "Passives" card (middle right); otherwise False.'
-    )
-    finality: Union[FreeSkillHidden, FreeSkillVisible] = Field(
-        discriminator="is_visible",
-        description='Set is_visible to True if the card labelled "Finality" is visible (bottom right); otherwise False.'
-    )
-    reasoning_basic_attack: str = Field(
-        description=clean_string("""
-        Confirm again whether an header for Basic Attack is shown at the bottom left of the image.
-        If so, what is the name of the basic attack?
-        IMPORTANT: "Basic Attack" is distinct from Ability, so check the subheader! Some classes do not have a basic attack at all!
-        """)
-    )
-    basic_attack: Union[ResourceSkillHidden, ResourceSkillVisible] = Field(
-        discriminator="is_visible",
-        description='Set is_visible to True if the "Basic Attack" subheader is visible at the bottom left of the image; otherwise False.'
-    )
+    analysis_and_steps: str
+    do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image: str
+    class_name: Optional[str] = Field(default=None)
+    class_description: Optional[str] = Field(default=None)
+    main_stat: Optional[StatType] = Field(default=None)
+    sub_stats: Optional[list[StatType]] = Field(default=None, max_length=2)
+    main_roles: Optional[list[str]] = Field(default=None, max_length=3)
+    ability_1: Union[Ability1FieldHidden, Ability1FieldVisible] = Field(discriminator="is_field_visible")
+    ability_2: Union[Ability2FieldHidden, Ability2FieldVisible] = Field(discriminator="is_field_visible")
+    passive_1: Union[Passive1FieldHidden, Passive1FieldVisible] = Field(discriminator="is_field_visible")
+    passive_2: Union[Passive2FieldHidden, Passive2FieldVisible] = Field(discriminator="is_field_visible")
+    finality: Union[FinalityFieldHidden, FinalityFieldVisible] = Field(discriminator="is_field_visible")
+    basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
 
 # Merge and Prompt
 
 class VisionResponse(BaseModel):
-    reasoning: str = Field(
-        description="Briefly describe what UI elements and text are visible in the image, and explain why it is or isn't an RPG class overview."
-    )
-    result: Union[NotAClassOverview, ClassOverviewDetails] = Field(
-        discriminator="is_class_overview",
-        description="Set is_class_overview to False if not a valid RPG class overview; otherwise True."
-    )
+    is_class_overview_reasoning: str
+    result: Union[NotAClassOverview, ClassOverviewDetails] = Field(discriminator="is_class_overview")
 
 SYSTEM_PROMPT = """
 You are an image interpreter for RPG class overviews.
@@ -190,13 +141,24 @@ A "class overview" must include text and cards detailing the following:
 3. A small Passives card in the middle right
 4. A small Finality card in the bottom right
 
+Some classes have an explicit Basic Attack header, some do not. Check the bottom left of the image. If it is empty, there is no basic attack.
+
+List of possible Main Stats and Sub Stats:
+1. Strength
+2. Dexterity
+3. Constitution
+4. Intelligence
+5. Wisdom
+6. Charisma
+
 If the image is gameplay, an inventory screen, a main menu, or unrelated, set is_class_overview to false.
-Never guess or invent data. If a field is missing entirely, return null.
+
+If text is unclear, you may guess. If a field is missing entirely, return null.
 """
 
 def test2():
     response = ollama.chat(
-        model='qwen3-vl:4b',
+        model='gemma3:4b',
         messages=[
             {'role': 'system', 'content': SYSTEM_PROMPT},
             {
