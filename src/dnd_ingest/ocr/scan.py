@@ -92,8 +92,8 @@ class FreeSkillVisible(BaseModel):
 
 # Reusable Base & Conditional Models
 
-class NotAClassOverview(BaseModel):
-    is_class_overview: Literal[False]
+class NotACharacterOverview(BaseModel):
+    is_character_overview: Literal[False]
 
 class Ability1FieldHidden(ResourceSkillHidden): pass
 class Ability1FieldVisible(ResourceSkillVisible): pass
@@ -110,12 +110,12 @@ class BasicAttackFieldVisible(ResourceSkillVisible): pass
 
 # Main Details
 
-class ClassOverviewDetails(BaseModel):
-    is_class_overview: Literal[True]
+class CharacterOverviewDetails(BaseModel):
+    is_character_overview: Literal[True]
     analysis_and_steps: str
     do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image: str
-    class_name: Optional[str] = Field(default=None)
-    class_description: Optional[str] = Field(default=None)
+    character_name: Optional[str] = Field(default=None)
+    character_description: Optional[str] = Field(default=None)
     main_stat: Optional[StatType] = Field(default=None)
     sub_stats: Optional[list[StatType]] = Field(default=None, max_length=2)
     main_roles: Optional[list[str]] = Field(default=None, max_length=3)
@@ -129,19 +129,19 @@ class ClassOverviewDetails(BaseModel):
 # Merge and Prompt
 
 class VisionResponse(BaseModel):
-    is_class_overview_reasoning: str
-    result: Union[NotAClassOverview, ClassOverviewDetails] = Field(discriminator="is_class_overview")
+    is_character_overview_reasoning: str
+    result: Union[NotACharacterOverview, CharacterOverviewDetails] = Field(discriminator="is_character_overview")
 
 SYSTEM_PROMPT = """
-You are an image interpreter for RPG class overviews.
+You are an image interpreter for RPG character overviews.
 
-A "class overview" must include text and cards detailing the following:
-1. An RPG class's name in the largest card
+A "character overview" must include text and cards detailing the following:
+1. An RPG character's name in the largest card
 2. A small Abilities card in the top right
 3. A small Passives card in the middle right
 4. A small Finality card in the bottom right
 
-Some classes have an explicit Basic Attack header, some do not. Check the bottom left of the image. If it is empty, there is no basic attack.
+Some characters have an explicit Basic Attack header, some do not. Check the bottom left of the image. If it is empty, there is no basic attack.
 
 List of possible Main Stats and Sub Stats:
 1. Strength
@@ -163,7 +163,7 @@ def test2():
             {'role': 'system', 'content': SYSTEM_PROMPT},
             {
                 'role': 'user',
-                'content': 'Classify this image and extract details if it meets the class overview criteria.',
+                'content': 'Classify this image and extract details if it meets the character overview criteria.',
                 'images': [SAMPLE_OVERVIEW_IMAGE_PATH],
             }
         ],
