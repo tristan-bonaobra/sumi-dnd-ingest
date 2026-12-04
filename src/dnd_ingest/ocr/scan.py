@@ -112,8 +112,9 @@ class BasicAttackFieldVisible(ResourceSkillVisible): pass
 
 class CharacterOverviewDetails(BaseModel):
     is_character_overview: Literal[True]
-    analysis_and_steps: str
-    do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image: str
+    do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image_or_just_empty_space_explain: str
+    basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
+    analysis_and_steps_for_analyzing_the_rest_of_the_overview: str
     character_name: Optional[str] = Field(default=None)
     character_description: Optional[str] = Field(default=None)
     main_stat: Optional[StatType] = Field(default=None)
@@ -124,7 +125,6 @@ class CharacterOverviewDetails(BaseModel):
     passive_1: Union[Passive1FieldHidden, Passive1FieldVisible] = Field(discriminator="is_field_visible")
     passive_2: Union[Passive2FieldHidden, Passive2FieldVisible] = Field(discriminator="is_field_visible")
     finality: Union[FinalityFieldHidden, FinalityFieldVisible] = Field(discriminator="is_field_visible")
-    basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
 
 # Merge and Prompt
 
