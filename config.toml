@@ -1,5 +1,13 @@
-# Files in dnd_ingest/pdf/dm to insert into database
-INSERT_FILES = ["class_knight.pdf", "class_warrior.pdf"]
+# Files in dm/
+EXTRACT_FILES = ["classes.pdf"]
+CLASS_TEMPLATE = "template_class_72ppi.png"
+SKILL_TEMPLATE = "template_skill_72ppi.png"
+
+#-------------------------------------------------------------------------------------------------+
+#   NEW
+#-------------------------------------------------------------------------------------------------+
+
+TEMPLATE_TO_PDF_MAX_ERROR_PPI = 1.0
 
 #-------------------------------------------------------------------------------------------------+
 #   ALL CARDS
