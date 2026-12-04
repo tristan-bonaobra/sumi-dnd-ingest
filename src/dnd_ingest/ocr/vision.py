@@ -114,14 +114,8 @@ import ollama
 
 def scan_images(filepaths):
     results = []
-    lmao = False
     
     for file in filepaths:
-        if lmao:
-            continue
-        else:
-            lmao = True
-
         response = ollama.chat(
             model='gemma3:4b',
             format=VisionResponse.model_json_schema(),
