@@ -12,8 +12,8 @@ class ResourceSkillHidden(BaseModel):
 class ResourceSkillVisible(BaseModel):
     is_field_visible: Literal[True]
     name: str
-    cost: Optional[int] = Field(default=None)
     description: str
+    cost: Optional[int] = Field(default=None)
 
 class FreeSkillHidden(BaseModel):
     is_field_visible: Literal[False]
@@ -57,16 +57,23 @@ class BasicAttackFieldVisible(ResourceSkillVisible): pass
 #-----------------------------------------------------------------------------------------------
 
 class CharacterOverviewDetails(BaseModel):
+    # Sanity check
     is_character_overview: Literal[True]
     do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image_or_just_empty_space_explain: str
     basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
-    comprehensive_summary: str
+    comprehensive_summary_scratchpad: str
     confirm_that_you_are_ready_to_copy_the_information_from_the_summary_into_the_below_fields: str
+    
+    # The name is really the only mandatory class-specific field here if we're prioritizing skills
     character_name: str
-    character_description: str
+
+    # Optional class details
+    character_description: Optional[str] = Field(default=None)
     main_stat: Optional[StatType] = Field(default=None)
     sub_stats: Optional[list[StatType]] = Field(default=None, max_length=2)
     main_roles: Optional[list[str]] = Field(default=None, max_length=3)
+
+    # Skills, which are the important bit, if they exist
     ability_1: Union[Ability1FieldHidden, Ability1FieldVisible] = Field(discriminator="is_field_visible")
     ability_2: Union[Ability2FieldHidden, Ability2FieldVisible] = Field(discriminator="is_field_visible")
     passive_1: Union[Passive1FieldHidden, Passive1FieldVisible] = Field(discriminator="is_field_visible")
