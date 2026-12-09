@@ -64,7 +64,7 @@ A small Abilities card in the top right
 A small Passives card in the middle right
 A small Finality card in the bottom right
 
-If the image is gameplay, an inventory screen, a main menu, or otherwise unrelated, set is_class_overview to false.
+If the image is gameplay, an inventory screen, a main menu, or otherwise unrelated, set is_character_overview to false.
 """
 
 STAT_REMINDER = """
@@ -200,14 +200,14 @@ class CharacterOverviewDetails(BaseModel):
 class VisionResponse(BaseModel):
     image_classification_reminder: str = Field(json_schema_extra={"enum": [IMAGE_CLASSIFICATION_REMINDER]})
     image_classification_reasoning: str
-    result: Union[NotACharacterOverview, CharacterOverviewDetails] = Field(discriminator="is_character_overview")
+    scan_data: Union[NotACharacterOverview, CharacterOverviewDetails] = Field(discriminator="is_character_overview")
 
 #-----------------------------------------------------------------------------------------------
 #   MAIN FEATURES
 #-----------------------------------------------------------------------------------------------
 
 def scan_images(filepaths):
-    results = []
+    scans = []
     
     for file in filepaths:
         logger.info(f"Scanning {Path(file).name}")
@@ -222,11 +222,9 @@ def scan_images(filepaths):
         )
         
         parsed_response = VisionResponse.model_validate_json(response.message.content)
-        new_dict = {"file": str(file), **parsed_response.model_dump()}
-        results.append(new_dict)
+        if parsed_response.scan_data.is_character_overview:
+            scan = {"file": str(file), **parsed_response.model_dump()}
+            scans.append(scan)
 
     logger.info(f"Finished scanning {len(filepaths)} images")
-    return results
-
-from dnd_ingest.ocr import image_extractor
-scan_images(image_extractor.extract_images_from_all_listed_files())
+    return scans

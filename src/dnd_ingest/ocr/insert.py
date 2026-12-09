@@ -1,25 +1,43 @@
-from dnd_ingest.pdf import extract_classes_from_pdf
+from dnd_ingest.ocr import vision, image_extractor
 from dnd_ingest.db import get_engine
 from sqlalchemy import text
 from typing import Literal
-from pathlib import Path
+from loguru import logger
 import re
 
 SkillType = Literal["ability", "passive"]
 
 engine = get_engine()
 
-script_dir = Path(__file__).parent
-dm_dir = script_dir / "dm"
+def extract_skills(scan_data, prefix, n_skills):
+    skills = []
+    for i in range(1, n_skills + 1):
+        skill = scan_data.get(f"{prefix}_{i}", {})
 
-def insert_pdf(file_name):
+        if skill.get("is_field_visible"):
+            # Fit it into the schema
+            skills.append({
+                "name": skill.get("name"),
+                "def": skill.get("description"),
+                "cd": None,
+                "mp_cost": skill.get("cost"),
+            })
+
+    return skills
+
+def insert_scans(scans):
     with engine.begin() as conn:
-        print(f"Inserting {file_name}")
-        import_path = dm_dir / file_name
-        extracted_classes = extract_classes_from_pdf(import_path)
-        
-        for new_class in extracted_classes:
-            # Add class name
+        for scan in scans:
+            scan_data = scan.get("scan_data", {})
+            
+            if not scan_data.get("is_character_overview"):
+                logger.info(f"{scan.get("file")} is not a class overview; skipping")
+                continue
+
+            class_name = scan_data["character_name"]
+            logger.info(f"Inserting {class_name} from {scan.get('file')}")
+
+            # Insert class
             returned_class_id = conn.execute(
                 text("""
                     INSERT INTO class(name) VALUES(:name)
@@ -27,11 +45,12 @@ def insert_pdf(file_name):
                         SET name = EXCLUDED.name
                     RETURNING id;
                 """),
-                {"name": new_class["name"]}
+                {"name": class_name}
             ).scalar()
-            
-            # Add passives
-            for new_passive in new_class["passives"]:
+
+            # Insert passives
+            passives = extract_skills(scan_data, "passive", n_skills=2)
+            for new_passive in passives:
                 returned_passive_id = conn.execute(
                     text("""
                         INSERT INTO passive(name, def) VALUES (:name, :def)
@@ -40,8 +59,8 @@ def insert_pdf(file_name):
                         RETURNING id;
                     """),
                     {
-                        "name": new_passive.get("name"),
-                        "def": new_passive.get("def")
+                        "name": new_passive["name"],
+                        "def": new_passive["def"]
                     }
                 ).scalar()
                 conn.execute(
@@ -56,8 +75,9 @@ def insert_pdf(file_name):
                     }
                 )
 
-            # Add abilities
-            for new_ability in new_class["abilities"]:
+            # Insert abilities
+            abilities = extract_skills(scan_data, "ability", n_skills=2)
+            for new_ability in abilities:
                 returned_ability_id = conn.execute(
                     text("""
                         INSERT INTO ability(name, def, cd, mp_cost) VALUES (:name, :def, :cd, :mp_cost)
@@ -66,10 +86,10 @@ def insert_pdf(file_name):
                         RETURNING id;
                     """),
                     {
-                        "name": new_ability.get("name"),
-                        "def": new_ability.get("def"),
-                        "cd": new_ability.get("cd"),
-                        "mp_cost": new_ability.get("mp_cost")
+                        "name": new_ability["name"],
+                        "def": new_ability["def"],
+                        "cd": new_ability["cd"],
+                        "mp_cost": new_ability["mp_cost"]
                     }
                 ).scalar()
                 conn.execute(
@@ -85,11 +105,13 @@ def insert_pdf(file_name):
                 )
 
 def insert_keywords_for_skill_type(skill_type: SkillType):
-    print(f"Inserting keywords for {skill_type}")
+    logger.info(f"Inserting keywords for {skill_type}")
 
     with engine.begin() as conn:
         rows = conn.execute(text(f"SELECT id, name, def FROM {skill_type};")).fetchall()
         for row in rows:
+            if not getattr(row, "def", None):
+                continue
             keywords = re.findall(r'\[(.*?)\]', getattr(row, "def", None))
             for keyword in keywords:
                 returned_keyword_id = conn.execute(
@@ -115,5 +137,12 @@ def insert_keywords_for_skill_type(skill_type: SkillType):
                     }
                 )
 
-def clean_keyword(text):
-    return re.sub(r'[^a-z\s]', '', text.lower())
+def clean_keyword(text_str: str) -> str:
+    return re.sub(r'[^a-z\s]', '', text_str.lower()).strip()
+
+def insert_all():
+    image_paths = image_extractor.extract_images_from_all_listed_files()
+    scans = vision.scan_images(image_paths)
+    insert_scans(scans)
+    insert_keywords_for_skill_type("ability")
+    insert_keywords_for_skill_type("passive")
