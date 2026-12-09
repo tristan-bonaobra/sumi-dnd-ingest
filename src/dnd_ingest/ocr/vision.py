@@ -1,6 +1,8 @@
+from dnd_ingest.ocr import extract_images_from_all_listed_files
 from typing import Literal, Optional, Union
 from pydantic import BaseModel, Field
 import ollama
+import json
 
 #-----------------------------------------------------------------------------------------------
 #   ENUMS(ISH)
@@ -126,12 +128,12 @@ class SkillVisible(BaseModel):
     description: str
 
     # Target type
-    target_type_reasoning: str
-    target_type: TargetType
+    # target_type_reasoning: str
+    # target_type: TargetType
 
     # Effect
-    effect_reasoning: str
-    effect_type: Effect
+    # effect_reasoning: str
+    # effect_type: Effect
 
 class SkillCost(BaseModel):
     cost: Optional[int] = None
@@ -169,8 +171,8 @@ class CharacterOverviewDetails(BaseModel):
     is_character_overview: Literal[True]
 
     # Sanity check
-    do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image_or_just_empty_space_explain: str
-    basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
+    # do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image_or_just_empty_space_explain: str
+    # basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
     comprehensive_summary_scratchpad: str
     confirm_that_you_are_ready_to_copy_the_information_from_the_summary_into_the_below_fields: str
     
@@ -178,22 +180,22 @@ class CharacterOverviewDetails(BaseModel):
     character_name: str
 
     # Class stats
-    stat_reminder: str = Field(json_schema_extra={"enum": [STAT_REMINDER]})
-    main_stat: Optional[StatType] = None
-    sub_stats: Optional[list[StatType]] = Field(default=None, max_length=2)
+    # stat_reminder: str = Field(json_schema_extra={"enum": [STAT_REMINDER]})
+    # main_stat: Optional[StatType] = None
+    # sub_stats: Optional[list[StatType]] = Field(default=None, max_length=2)
 
     # Other class details
-    character_description: Optional[str] = None
-    main_roles: Optional[list[str]] = Field(default=None, max_length=3)
+    # character_description: Optional[str] = None
+    # main_roles: Optional[list[str]] = Field(default=None, max_length=3)
 
     # Skills, which are the important bit, if they exist
-    target_type_reminder: str = Field(json_schema_extra={"enum": [TARGET_TYPE_REMINDER]})
-    effect_reminder: str = Field(json_schema_extra={"enum": [EFFECT_REMINDER]})
+    # target_type_reminder: str = Field(json_schema_extra={"enum": [TARGET_TYPE_REMINDER]})
+    # effect_reminder: str = Field(json_schema_extra={"enum": [EFFECT_REMINDER]})
     ability_1: Union[Ability1FieldHidden, Ability1FieldVisible] = Field(discriminator="is_field_visible")
     ability_2: Union[Ability2FieldHidden, Ability2FieldVisible] = Field(discriminator="is_field_visible")
     passive_1: Union[Passive1FieldHidden, Passive1FieldVisible] = Field(discriminator="is_field_visible")
     passive_2: Union[Passive2FieldHidden, Passive2FieldVisible] = Field(discriminator="is_field_visible")
-    finality: Union[FinalityFieldHidden, FinalityFieldVisible] = Field(discriminator="is_field_visible")
+    # finality: Union[FinalityFieldHidden, FinalityFieldVisible] = Field(discriminator="is_field_visible")
 
 class VisionResponse(BaseModel):
     image_classification_reminder: str = Field(json_schema_extra={"enum": [IMAGE_CLASSIFICATION_REMINDER]})
@@ -203,9 +205,6 @@ class VisionResponse(BaseModel):
 #-----------------------------------------------------------------------------------------------
 #   MAIN FEATURES
 #-----------------------------------------------------------------------------------------------
-
-import json
-import ollama
 
 def scan_images(filepaths):
     results = []
@@ -227,6 +226,3 @@ def scan_images(filepaths):
         print(json.dumps(new_dict, indent=4))
 
     return results
-
-from dnd_ingest.ocr import extract_images_from_all_listed_files
-scan_images(extract_images_from_all_listed_files())
