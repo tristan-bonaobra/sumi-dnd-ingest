@@ -76,7 +76,8 @@ def extract_images_from_pdf(pdf):
     for page in pdf.pages:
         for image in page.images:
             if not does_image_match_class_template(image): continue
-
+            if n_images_saved >= 1: break # le debug xd
+            
             logger.info(f"Extracting image #{n_images_saved + 1} from {Path(pdf.stream.name).name}")
 
             # Crop the page to include the main class card and the three skill cards to its right
