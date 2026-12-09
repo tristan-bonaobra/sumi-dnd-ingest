@@ -4,6 +4,8 @@
 
 from dnd_ingest.paths import REPO_ROOT
 from dnd_ingest.config import CONFIG
+from loguru import logger
+from pathlib import Path
 from PIL import Image
 import pdfplumber
 
@@ -75,12 +77,15 @@ def extract_images_from_pdf(pdf):
         for image in page.images:
             if not does_image_match_class_template(image): continue
 
+            logger.info(f"Extracting image #{n_images_saved + 1} from {Path(pdf.stream.name).name}")
+
             # Crop the page to include the main class card and the three skill cards to its right
             cropped_page = crop_page_to_image(page, image, right_bump=skill_template_width)
             pdfimage = cropped_page.to_image(resolution=600)
             image_path = save_pdfimage(pdfimage)
             extract_paths.append(image_path)
 
+    logger.info(f"Finished extracting {n_images_saved} images")
     return extract_paths
 
 def extract_images_from_all_listed_files():

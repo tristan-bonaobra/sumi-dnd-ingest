@@ -1,7 +1,8 @@
 from typing import Literal, Optional, Union
 from pydantic import BaseModel, Field
+from pathlib import Path
+from loguru import logger
 import ollama
-import json
 
 #-----------------------------------------------------------------------------------------------
 #   ENUMS(ISH)
@@ -209,6 +210,8 @@ def scan_images(filepaths):
     results = []
     
     for file in filepaths:
+        logger.info(f"Scanning {Path(file).name}")
+
         response = ollama.chat(
             model='gemma3:4b',
             format=VisionResponse.model_json_schema(),
@@ -222,6 +225,8 @@ def scan_images(filepaths):
         new_dict = {"file": str(file), **parsed_response.model_dump()}
         results.append(new_dict)
 
-        print(json.dumps(new_dict, indent=4))
-
+    logger.info(f"Finished scanning {len(filepaths)} images")
     return results
+
+from dnd_ingest.ocr import image_extractor
+scan_images(image_extractor.extract_images_from_all_listed_files())
