@@ -126,10 +126,11 @@ def insert_tags_for_skills(skill_type: SkillType):
     for row in rows:
         if i == 0:
             logger.info(f"Reading system prompt ({len(SYSTEM_PROMPT.encode("utf-8"))} characters)")
-            i = 1
+
+        i += 1
+        progress = round((i / round(n_rows)) * 100)
 
         skill_name = getattr(row, "name", "<?>")
-        progress = round((i / round(n_rows)) * 100)
         logger.info(f"Inserting tags for {skill_name} ({progress}% progress)")
 
         bot_response = ollama.chat(
@@ -171,3 +172,5 @@ def insert_tags_for_skills(skill_type: SkillType):
                 )
 
             conn.commit()
+
+    logger.info(f"Finished inserting tags for {i} skills")
