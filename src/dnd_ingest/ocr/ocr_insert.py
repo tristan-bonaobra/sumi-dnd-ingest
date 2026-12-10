@@ -1,4 +1,4 @@
-from dnd_ingest.ocr import vision, image_extractor
+from dnd_ingest.ocr import ocr_vision, ocr_image_extractor
 from dnd_ingest.db import get_engine
 from sqlalchemy import text
 from typing import Literal
@@ -141,8 +141,8 @@ def clean_keyword(text_str: str) -> str:
     return re.sub(r'[^a-z\s]', '', text_str.lower()).strip()
 
 def insert_all():
-    image_paths = image_extractor.extract_images_from_all_listed_files()
-    scans = vision.scan_images(image_paths)
+    image_paths = ocr_image_extractor.extract_images_from_all_listed_files()
+    scans = ocr_vision.scan_images(image_paths)
     insert_scans(scans)
     insert_keywords_for_skill_type("ability")
     insert_keywords_for_skill_type("passive")
