@@ -8,3 +8,7 @@ def main():
     ocr_insert.insert_all()
     tag_seed.seed_tags()
     for skill_type in ["ability", "passive"]: tag_insert.insert_tags_for_skills(skill_type)
+
+def test():
+    if __name__ == "__main__":
+        main()
