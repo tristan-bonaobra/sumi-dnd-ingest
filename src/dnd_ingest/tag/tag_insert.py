@@ -1,6 +1,7 @@
 from dnd_ingest.db import db_engine
 from sqlalchemy import text
 from typing import Literal
+from loguru import logger
 from pathlib import Path
 from enum import Enum
 import ollama
@@ -39,7 +40,8 @@ class Effect(str, Enum):
     NOT_APPLICABLE = "<null>"
 
 def seed_tags():
-    print("Seeding tags")
+    logger.info("Seeding tags")
+
     with engine.begin() as conn:
         for e in TargetType:
             conn.execute(
@@ -123,7 +125,12 @@ def insert_tags_for_skills(skill_type: SkillType):
     i = 0
     for row in rows:
         if i == 0:
-            print(f"Reading system prompt ({len(SYSTEM_PROMPT.encode("utf-8"))} characters)")
+            logger.info(f"Reading system prompt ({len(SYSTEM_PROMPT.encode("utf-8"))} characters)")
+            i = 1
+
+        skill_name = getattr(row, "name", "<?>")
+        progress = round((i / round(n_rows)) * 100)
+        logger.info(f"Inserting tags for {skill_name} ({progress}% progress)")
 
         bot_response = ollama.chat(
             model="llama3.2",
@@ -138,10 +145,6 @@ def insert_tags_for_skills(skill_type: SkillType):
             },
         )
         bot_response = json.loads(bot_response.message.content)
-
-        i += 1
-        progress = round((i / round(n_rows)) * 100)
-        print(f"Inserting tags for {skill_type} ({progress}%)\t", end="\r", flush=True)
 
         with engine.connect() as conn:
             conn.execute(
@@ -168,4 +171,3 @@ def insert_tags_for_skills(skill_type: SkillType):
                 )
 
             conn.commit()
-    print()
