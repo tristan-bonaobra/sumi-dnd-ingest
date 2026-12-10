@@ -7,7 +7,7 @@ import ollama
 import json
 
 # -----------------------------------------------------------------------------------------------
-#   RESPONSE FORMAT
+#   SEED DIMENSION TABLES
 # -----------------------------------------------------------------------------------------------
 
 class TargetType(str, Enum):
@@ -37,6 +37,25 @@ class Effect(str, Enum):
     PERSUASION = "Persuasion"
     ANY = "Any"
     NOT_APPLICABLE = "<null>"
+
+def seed_tags():
+    print("Seeding tags")
+    with engine.begin() as conn:
+        for e in TargetType:
+            conn.execute(
+                text("INSERT INTO target_type(name) VALUES (:name) ON CONFLICT DO NOTHING;"),
+                {"name": e.value}
+            )
+
+        for e in Effect:
+            conn.execute(
+                text("INSERT INTO effect(name) VALUES (:name) ON CONFLICT DO NOTHING;"),
+                {"name": e.value}
+            )
+
+# -----------------------------------------------------------------------------------------------
+#   RESPONSE FORMAT
+# -----------------------------------------------------------------------------------------------
 
 def get_response_format():
     return {
@@ -91,12 +110,10 @@ Any (Enables any possible effect, e.g. luck and roll chances)
 """
 
 SkillType = Literal["ability", "passive"]
-
 script_dir = Path(__file__).parent
 engine = db_engine.get_engine()
 
 def insert_tags_for_skills(skill_type: SkillType):
-
     with engine.connect() as conn:
         rows = conn.execute(text(f"SELECT * FROM {skill_type};")).fetchall()
         n_rows = len(rows)
