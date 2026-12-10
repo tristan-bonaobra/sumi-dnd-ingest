@@ -1,18 +1,101 @@
-from .tag_class import TargetType, Effect
 from dnd_ingest.db import db_engine
 from sqlalchemy import text
 from typing import Literal
 from pathlib import Path
+from enum import Enum
 import ollama
 import json
 
-script_dir = Path(__file__).parent
-engine = db_engine.get_engine()
+# -----------------------------------------------------------------------------------------------
+#   RESPONSE FORMAT
+# -----------------------------------------------------------------------------------------------
+
+class TargetType(str, Enum):
+    SINGLE = "Single"
+    MULTI = "Multi"
+    SELF = "Self"
+    RANDOM = "Random"
+    REVENGE = "Revenge"
+    AUTO = "Auto"
+    SACRIFICE = "Sacrifice"
+    FIELD = "Field"
+    NOT_APPLICABLE = "<null>"
+
+class Effect(str, Enum):
+    DAMAGE = "Damage"
+    DOT = "DoT"
+    CC = "CC"
+    BUFF = "Buff"
+    DEBUFF = "Debuff"
+    CLEANSE = "Cleanse"
+    SUSTAIN = "Sustain"
+    ANTIHEAL = "Antiheal"
+    STEALTH = "Stealth"
+    PERCEPTION = "Perception"
+    RESOURCES = "Resources"
+    SUMMON = "Summon"
+    PERSUASION = "Persuasion"
+    ANY = "Any"
+    NOT_APPLICABLE = "<null>"
+
+def get_response_format():
+    return {
+        "type": "object",
+        "properties": {
+            "target_type": {
+                "type": "string",
+                "enum": [e.value for e in TargetType]
+            },
+            "effects": {
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "enum": [e.value for e in Effect]
+                }
+            }
+        },
+        "required": ["target_type", "effects"]
+    }
+
+# -----------------------------------------------------------------------------------------------
+#   TAGGING
+# -----------------------------------------------------------------------------------------------
+
+SYSTEM_PROMPT = """
+# Target Type Guide
+Single (Affects one other ally or enemy)
+Multi (Affects multiple allies or enemies)
+Self (Affects the user)
+Random (Affects a random ally or enemy)
+Field (Affects the surroundings, such as a conjuring a summon or manipulating terrain)
+Revenge (Takes effect upon receiving damage or debuffs)
+Auto (Takes effect automatically as soon as a condition is met)
+Sacrifice (Takes effect with a cost to health or life)
+
+# Effect Guide
+Damage (Deals damage, reducing the target's health)
+DoT (Explicitly deals damage ticks over time)
+CC (Crowd control, limiting mobility or suppressing abilities)
+Buff (Boosts a stat or capability)
+Debuff (Decreases a stat or the effectiveness an ability)
+Cleanse (Cures inflictions such as debuffs, crowd control, or damage over time)
+Sustain (Heals, reduces damage taken, or otherwise improves longevity)
+Antiheal (Decreases or negates the effect of healing or sustain)
+Stealth (Prevents being targeted entirely)
+Perception (Reveals otherwise hidden information)
+Resources (Manifests materials, tools, ammunition, etc.)
+Summon (Manifests an autonomous entity onto the field)
+Persuasion (Influences motive, feelings, or speech)
+Any (Enables any possible effect, e.g. luck and roll chances)
+<null> (No or unknown effect)
+"""
+
 SkillType = Literal["ability", "passive"]
 
+script_dir = Path(__file__).parent
+engine = db_engine.get_engine()
+
 def insert_tags_for_skills(skill_type: SkillType):
-    with open(script_dir / "generated_prompts" / f"{skill_type}.txt", "r") as file:
-        system_prompt = file.read()
 
     with engine.connect() as conn:
         rows = conn.execute(text(f"SELECT * FROM {skill_type};")).fetchall()
@@ -21,12 +104,12 @@ def insert_tags_for_skills(skill_type: SkillType):
     i = 0
     for row in rows:
         if i == 0:
-            print(f"Reading system prompt ({len(system_prompt.encode("utf-8"))} characters)")
+            print(f"Reading system prompt ({len(SYSTEM_PROMPT.encode("utf-8"))} characters)")
 
         bot_response = ollama.chat(
             model="llama3.2",
             messages=[
-                {"role": "system", "content": system_prompt},
+                {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": getattr(row, "def")}
             ],
             format=get_response_format(),
@@ -67,22 +150,3 @@ def insert_tags_for_skills(skill_type: SkillType):
 
             conn.commit()
     print()
-
-def get_response_format():
-    return {
-        "type": "object",
-        "properties": {
-            "target_type": {
-                "type": "string",
-                "enum": [e.value for e in TargetType]
-            },
-            "effects": {
-                "type": "array",
-                "items": {
-                    "type": "string",
-                    "enum": [e.value for e in Effect]
-                }
-            }
-        },
-        "required": ["target_type", "effects"]
-    }
