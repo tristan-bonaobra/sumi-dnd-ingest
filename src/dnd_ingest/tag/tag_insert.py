@@ -107,6 +107,8 @@ Summon (Manifests an autonomous entity onto the field)
 Persuasion (Influences motive, feelings, or speech)
 Any (Enables any possible effect, e.g. luck and roll chances)
 <null> (No or unknown effect)
+
+Carefully consider what is explicitly stated in the skill's description. Stick to that, and don't make anything up.
 """
 
 SkillType = Literal["ability", "passive"]
