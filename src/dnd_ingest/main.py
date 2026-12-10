@@ -1,10 +1,10 @@
-from dnd_ingest.tag import seed_tags, insert_tags_for_skills, nuke_database_and_generate_prompts
-from dnd_ingest.db import reinitialize_database
+from dnd_ingest.tag import tag_prompt, tag_seed, tag_insert
+from dnd_ingest.db import db_ingest
 from dnd_ingest.ocr import ocr_insert
 
 def main():
-    nuke_database_and_generate_prompts()
-    reinitialize_database()
+    tag_prompt.nuke_database_and_generate_prompts()
+    db_ingest.reinitialize_database()
     ocr_insert.insert_all()
-    seed_tags()
-    for skill_type in ["ability", "passive"]: insert_tags_for_skills(skill_type)
+    tag_seed.seed_tags()
+    for skill_type in ["ability", "passive"]: tag_insert.insert_tags_for_skills(skill_type)

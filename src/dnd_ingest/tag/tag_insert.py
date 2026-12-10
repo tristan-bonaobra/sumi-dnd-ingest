@@ -1,5 +1,5 @@
 from .tag_class import TargetType, Effect
-from dnd_ingest.db import get_engine
+from dnd_ingest.db import db_engine
 from sqlalchemy import text
 from typing import Literal
 from pathlib import Path
@@ -7,7 +7,7 @@ import ollama
 import json
 
 script_dir = Path(__file__).parent
-engine = get_engine()
+engine = db_engine.get_engine()
 SkillType = Literal["ability", "passive"]
 
 def insert_tags_for_skills(skill_type: SkillType):

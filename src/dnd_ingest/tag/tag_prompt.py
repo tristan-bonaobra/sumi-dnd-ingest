@@ -1,4 +1,4 @@
-from dnd_ingest.db import get_engine, reinitialize_database
+from dnd_ingest.db import db_engine, db_reinit
 from sqlalchemy import text
 from pathlib import Path
 from collections import defaultdict
@@ -6,7 +6,7 @@ from collections import defaultdict
 script_dir = Path(__file__).parent
 select_abilities_source_path = script_dir / "sql" / "select_abilities.sql"
 
-engine = get_engine()
+engine = db_engine.get_engine()
 
 def get_system_prompt_for_tags(for_passives=False) -> str:
     print(f"Generating system prompt for {"passives" if for_passives else "abilities"}")
@@ -59,7 +59,7 @@ def insert_seed():
             conn.execute(text(file.read()))
 
 def nuke_database_and_generate_prompts():
-    reinitialize_database()
+    db_reinit.reinitialize_database()
     insert_seed()
     get_system_prompt_for_tags(for_passives=True)
     get_system_prompt_for_tags(for_passives=False)

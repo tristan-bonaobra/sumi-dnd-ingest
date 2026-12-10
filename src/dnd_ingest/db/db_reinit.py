@@ -1,11 +1,11 @@
-from dnd_ingest.db import get_engine
+from dnd_ingest.db import db_engine
 from dotenv import load_dotenv
 from sqlalchemy import text
 from pathlib import Path
 import sys
 import os
 
-engine = get_engine()
+engine = db_engine.get_engine()
 dnd_ingest_dir = Path(__file__).resolve().parents[1]
 script_dir = Path(__file__).parent
 schema_source_path = script_dir / "sql" / "schema.sql"

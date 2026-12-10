@@ -1,5 +1,5 @@
 from dnd_ingest.ocr import ocr_vision, ocr_image_extractor
-from dnd_ingest.db import get_engine
+from dnd_ingest.db import db_engine
 from sqlalchemy import text
 from typing import Literal
 from loguru import logger
@@ -7,7 +7,7 @@ import re
 
 SkillType = Literal["ability", "passive"]
 
-engine = get_engine()
+engine = db_engine.get_engine()
 
 def extract_skills(scan_data, prefix, n_skills):
     skills = []
