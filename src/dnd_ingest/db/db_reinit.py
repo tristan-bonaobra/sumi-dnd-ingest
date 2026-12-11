@@ -38,7 +38,6 @@ def create_readonly_role():
             ALTER ROLE readonly CONNECTION LIMIT 5;
         """))
 
-
         conn.commit()
 
 def init_schema():
