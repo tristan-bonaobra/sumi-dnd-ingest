@@ -215,6 +215,7 @@ def scan_images(filepaths):
         response = ollama.chat(
             model='gemma3:4b',
             format=VisionResponse.model_json_schema(),
+            options={'num_predict': -1},
             messages=[
                 {'role': 'system', 'content': SYSTEM_PROMPT},
                 {'role': 'user', 'images': [file]}
