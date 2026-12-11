@@ -28,9 +28,9 @@ def extract_skills(scan_data, prefix, n_skills):
 
     return skills
 
-n_skills_inserted = 0
-
 def insert_scans(scans):
+    n_skills_inserted = 0
+    
     with engine.begin() as conn:
         for scan in scans:
             scan_data = scan.get("scan_data", {})
