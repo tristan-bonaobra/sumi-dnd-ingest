@@ -70,13 +70,18 @@ def does_image_match_class_template(image):
 #   MAIN FEATURES
 #-----------------------------------------------------------------------------------------------
 
+asd = 0
+
 def extract_images_from_pdf(pdf):
     extract_paths = []
 
     for page in pdf.pages:
         for image in page.images:
             if not does_image_match_class_template(image): continue
-            if n_images_saved >= 1: break # le debug xd
+
+            # le debug xd
+            asd += 1
+            if asd != 4: continue
             
             logger.info(f"Extracting image #{n_images_saved + 1} from {Path(pdf.stream.name).name}")
 
