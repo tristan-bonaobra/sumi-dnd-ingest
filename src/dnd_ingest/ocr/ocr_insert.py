@@ -56,6 +56,7 @@ def insert_scans(scans):
             # Insert passives
             passives = extract_skills(scan_data, "passive", n_skills=2)
             for new_passive in passives:
+                logger.info(f"Inserting passive {new_passive["name"]}")
                 returned_passive_id = conn.execute(
                     text("""
                         INSERT INTO passive(name, def) VALUES (:name, :def)
@@ -79,12 +80,12 @@ def insert_scans(scans):
                         "passive_id": returned_passive_id
                     }
                 )
-                logger.info(f"Inserting passive {new_passive["name"]}")
                 n_skills_inserted += 1
 
             # Insert abilities
             abilities = extract_skills(scan_data, "ability", n_skills=2)
             for new_ability in abilities:
+                logger.info(f"Inserting ability {new_ability["name"]}")
                 returned_ability_id = conn.execute(
                     text("""
                         INSERT INTO ability(name, def, cd, mp_cost) VALUES (:name, :def, :cd, :mp_cost)
@@ -110,12 +111,12 @@ def insert_scans(scans):
                         "ability_id": returned_ability_id
                     }
                 )
-                logger.info(f"Inserting ability {new_ability["name"]}")
                 n_skills_inserted += 1
 
             # Insert finalities
             finalities = extract_skills(scan_data, "finality", n_skills=1)
             for new_finality in finalities:
+                logger.info(f"Inserting finality {new_finality["name"]}")
                 returned_finality_id = conn.execute(
                     text("""
                         INSERT INTO finality(name, def) VALUES (:name, :def)
@@ -139,7 +140,6 @@ def insert_scans(scans):
                         "finality_id": returned_finality_id
                     }
                 )
-                logger.info(f"Inserting finality {new_finality["name"]}")
                 n_skills_inserted += 1
 
     logger.info(f"Finished inserting {n_skills_inserted} skills")
