@@ -195,7 +195,7 @@ class CharacterOverviewDetails(BaseModel):
     ability_2: Union[Ability2FieldHidden, Ability2FieldVisible] = Field(discriminator="is_field_visible")
     passive_1: Union[Passive1FieldHidden, Passive1FieldVisible] = Field(discriminator="is_field_visible")
     passive_2: Union[Passive2FieldHidden, Passive2FieldVisible] = Field(discriminator="is_field_visible")
-    # finality: Union[FinalityFieldHidden, FinalityFieldVisible] = Field(discriminator="is_field_visible")
+    finality: Union[FinalityFieldHidden, FinalityFieldVisible] = Field(discriminator="is_field_visible")
 
 class VisionResponse(BaseModel):
     image_classification_reminder: str = Field(json_schema_extra={"enum": [IMAGE_CLASSIFICATION_REMINDER]})
