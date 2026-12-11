@@ -42,6 +42,7 @@ class Effect(str, Enum):
 def seed_tags():
     logger.info("Seeding tags")
 
+    engine = db_engine.get_engine()
     with engine.begin() as conn:
         for e in TargetType:
             conn.execute(
@@ -115,9 +116,9 @@ Carefully consider what is explicitly stated in the skill's description. Stick t
 
 SkillType = Literal["ability", "passive"]
 script_dir = Path(__file__).parent
-engine = db_engine.get_engine()
 
 def insert_tags_for_skills(skill_type: SkillType):
+    engine = db_engine.get_engine()
     with engine.connect() as conn:
         rows = conn.execute(text(f"SELECT * FROM {skill_type};")).fetchall()
         n_rows = len(rows)

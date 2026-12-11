@@ -4,7 +4,6 @@ from loguru import logger
 from pathlib import Path
 import os
 
-engine = db_engine.get_engine()
 dnd_ingest_dir = Path(__file__).resolve().parents[1]
 script_dir = Path(__file__).parent
 schema_source_path = script_dir / "sql" / "schema.sql"
@@ -12,6 +11,7 @@ schema_source_path = script_dir / "sql" / "schema.sql"
 def nuke_schema():
     logger.info("Nuking database")
 
+    engine = db_engine.get_engine()
     with engine.begin() as conn:
         conn.execute(text("""
             DROP SCHEMA IF EXISTS public CASCADE;
@@ -21,6 +21,7 @@ def nuke_schema():
 def create_readonly_role():
     logger.info("Creating readonly role")
 
+    engine = db_engine.get_engine()
     with engine.connect() as conn:
         try:
             conn.execute(text(f"CREATE ROLE readonly WITH LOGIN PASSWORD  '{os.getenv("READONLY_PASSWORD")}';"))
@@ -43,6 +44,7 @@ def create_readonly_role():
 def init_schema():
     logger.info("Initializing schema")
 
+    engine = db_engine.get_engine()
     with engine.begin() as conn:
         with open(schema_source_path, "r", encoding="utf-8") as file:
             conn.execute(text(file.read()))

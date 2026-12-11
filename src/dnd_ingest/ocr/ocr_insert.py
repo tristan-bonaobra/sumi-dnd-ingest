@@ -7,8 +7,6 @@ import re
 
 SkillType = Literal["ability", "passive"]
 
-engine = db_engine.get_engine()
-
 def extract_skills(scan_data, prefix, n_skills):
     skills = []
     for i in range(1, n_skills + 1):
@@ -30,7 +28,8 @@ def extract_skills(scan_data, prefix, n_skills):
 
 def insert_scans(scans):
     n_skills_inserted = 0
-    
+
+    engine = db_engine.get_engine()
     with engine.begin() as conn:
         for scan in scans:
             scan_data = scan.get("scan_data", {})
@@ -176,6 +175,7 @@ def insert_scans(scans):
 def insert_keywords_for_skill_type(skill_type: SkillType):
     logger.info(f"Inserting keywords for {skill_type}")
 
+    engine = db_engine.get_engine()
     with engine.begin() as conn:
         rows = conn.execute(text(f"SELECT id, name, def FROM {skill_type};")).fetchall()
         for row in rows:
