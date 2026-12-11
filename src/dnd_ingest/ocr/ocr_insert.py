@@ -28,6 +28,8 @@ def extract_skills(scan_data, prefix, n_skills):
 
     return skills
 
+n_skills_inserted = 0
+
 def insert_scans(scans):
     with engine.begin() as conn:
         for scan in scans:
@@ -77,6 +79,8 @@ def insert_scans(scans):
                         "passive_id": returned_passive_id
                     }
                 )
+                logger.info(f"Inserting passive {new_passive["name"]}")
+                n_skills_inserted += 1
 
             # Insert abilities
             abilities = extract_skills(scan_data, "ability", n_skills=2)
@@ -106,6 +110,8 @@ def insert_scans(scans):
                         "ability_id": returned_ability_id
                     }
                 )
+                logger.info(f"Inserting ability {new_ability["name"]}")
+                n_skills_inserted += 1
 
             # Insert finalities
             finalities = extract_skills(scan_data, "finality", n_skills=1)
@@ -133,6 +139,10 @@ def insert_scans(scans):
                         "finality_id": returned_finality_id
                     }
                 )
+                logger.info(f"Inserting finality {new_finality["name"]}")
+                n_skills_inserted += 1
+
+    logger.info(f"Finished inserting {n_skills_inserted} skills")
 
 def insert_keywords_for_skill_type(skill_type: SkillType):
     logger.info(f"Inserting keywords for {skill_type}")
