@@ -173,4 +173,4 @@ def insert_tags_for_skills(skill_type: SkillType):
 
             conn.commit()
 
-    logger.info(f"Finished inserting tags for {i} skills ({skill_type})")
+    logger.info(f"Finished inserting tags for {i} {skill_type} skills")

@@ -40,7 +40,7 @@ def insert_scans(scans):
                 continue
 
             class_name = scan_data["character_name"]
-            logger.info(f"Inserting {class_name} from {scan.get('file')}")
+            logger.info(f"Inserting class {class_name}")
 
             # Insert class
             returned_class_id = conn.execute(
