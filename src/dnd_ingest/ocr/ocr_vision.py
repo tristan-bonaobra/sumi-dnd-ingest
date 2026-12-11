@@ -171,8 +171,8 @@ class CharacterOverviewDetails(BaseModel):
     is_character_overview: Literal[True]
 
     # Sanity check
-    # do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image_or_just_empty_space_explain: str
-    # basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
+    do_you_see_a_field_called_basic_attack_in_the_bottom_left_of_the_image_or_just_empty_space_explain: str
+    basic_attack: Union[BasicAttackFieldHidden, BasicAttackFieldVisible] = Field(discriminator="is_field_visible")
     comprehensive_summary_scratchpad: str
     confirm_that_you_are_ready_to_copy_the_information_from_the_summary_into_the_below_fields: str
     

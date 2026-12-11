@@ -9,6 +9,7 @@ def main():
     tag_insert.insert_tags_for_skills("ability")
     tag_insert.insert_tags_for_skills("passive")
     tag_insert.insert_tags_for_skills("finality")
+    tag_insert.insert_tags_for_skills("attack")
 
 def test():
     if __name__ == "__main__":

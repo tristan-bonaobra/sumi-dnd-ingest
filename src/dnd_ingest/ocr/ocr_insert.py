@@ -142,6 +142,35 @@ def insert_scans(scans):
                 )
                 n_skills_inserted += 1
 
+            # Insert basic attacks
+            attacks = extract_skills(scan_data, "attack", n_skills=1)
+            for new_attack in attacks:
+                logger.info(f"Inserting basic attack {new_attack["name"]}")
+                returned_attack_id = conn.execute(
+                    text("""
+                        INSERT INTO attack(name, def) VALUES (:name, :def)
+                        ON CONFLICT (name) DO UPDATE
+                            SET name = EXCLUDED.name
+                        RETURNING id;
+                    """),
+                    {
+                        "name": new_attack["name"],
+                        "def": new_attack["def"]
+                    }
+                ).scalar()
+                conn.execute(
+                    text("""
+                        INSERT INTO class_attack(class_id, attack_id)
+                        VALUES (:class_id, :attack_id)
+                        ON CONFLICT DO NOTHING;
+                    """),
+                    {
+                        "class_id": returned_class_id,
+                        "attack_id": returned_attack_id
+                    }
+                )
+                n_skills_inserted += 1
+
     logger.info(f"Finished inserting {n_skills_inserted} skills")
 
 def insert_keywords_for_skill_type(skill_type: SkillType):
