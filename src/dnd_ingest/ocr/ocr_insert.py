@@ -12,7 +12,10 @@ engine = db_engine.get_engine()
 def extract_skills(scan_data, prefix, n_skills):
     skills = []
     for i in range(1, n_skills + 1):
-        skill = scan_data.get(f"{prefix}_{i}", {})
+        skill = scan_data.get(
+            f"{prefix}_{i}" if n_skills > 1 else prefix,
+            {}
+        )
 
         if skill.get("is_field_visible"):
             # Fit it into the schema
@@ -103,6 +106,32 @@ def insert_scans(scans):
                         "ability_id": returned_ability_id
                     }
                 )
+
+            # Insert finalities
+            new_finality = extract_skills(scan_data, "finality", n_skills=1)
+            returned_finality_id = conn.execute(
+                text("""
+                    INSERT INTO finality(name, def) VALUES (:name, :def)
+                    ON CONFLICT (name) DO UPDATE
+                        SET name = EXCLUDED.name
+                    RETURNING id;
+                """),
+                {
+                    "name": new_finality["name"],
+                    "def": new_finality["def"]
+                }
+            ).scalar()
+            conn.execute(
+                text("""
+                    INSERT INTO class_finality(class_id, finality_id)
+                    VALUES (:class_id, :finality_id)
+                    ON CONFLICT DO NOTHING;
+                """),
+                {
+                    "class_id": returned_class_id,
+                    "finality_id": returned_finality_id
+                }
+            )
 
 def insert_keywords_for_skill_type(skill_type: SkillType):
     logger.info(f"Inserting keywords for {skill_type}")
