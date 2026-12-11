@@ -143,7 +143,7 @@ def insert_scans(scans):
                 n_skills_inserted += 1
 
             # Insert basic attacks
-            attacks = extract_skills(scan_data, "attack", n_skills=1)
+            attacks = extract_skills(scan_data, "basic_attack", n_skills=1)
             for new_attack in attacks:
                 logger.info(f"Inserting basic attack {new_attack["name"]}")
                 returned_attack_id = conn.execute(
