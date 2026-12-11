@@ -80,6 +80,7 @@ def extract_images_from_pdf(pdf):
             if not does_image_match_class_template(image): continue
 
             # le debug xd
+            global asd
             asd += 1
             if asd != 4: continue
             
