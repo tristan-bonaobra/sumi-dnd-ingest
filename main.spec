@@ -1,3 +1,6 @@
+from pathlib import Path
+from PyInstaller.utils.hooks import collect_all
+
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import collect_all
