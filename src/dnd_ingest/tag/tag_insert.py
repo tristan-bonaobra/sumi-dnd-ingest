@@ -118,17 +118,13 @@ script_dir = Path(__file__).parent
 
 def insert_tags_for_skills(skill_type: SkillType):
     engine = db_engine.get_engine()
+    
     with engine.connect() as conn:
         rows = conn.execute(text(f"SELECT * FROM {skill_type};")).fetchall()
 
-    i = 0
     for row in rows:
         skill_name = getattr(row, "name", "<?>")
         logger.info(f"Inserting tags for {skill_type} {skill_name}")
-
-        if i == 0:
-            logger.info(f"Reading system prompt ({len(SYSTEM_PROMPT.encode("utf-8"))} characters)")
-        i += 1
 
         bot_response = ollama.chat(
             model="llama3.2",
