@@ -6,10 +6,7 @@ def main():
     db_reinit.reinitialize_database()
     ocr_insert.insert_all()
     tag_insert.seed_tags()
-    tag_insert.insert_tags_for_skills("ability")
-    tag_insert.insert_tags_for_skills("passive")
-    tag_insert.insert_tags_for_skills("finality")
-    tag_insert.insert_tags_for_skills("attack")
+    tag_insert.insert_tags_for_all_skills()
 
 def test():
     if __name__ == "__main__":
