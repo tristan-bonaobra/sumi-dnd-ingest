@@ -1,4 +1,5 @@
 @echo off
-uv run pyinstaller src/dnd_ingest/main.py --add-data "config.toml;." --add-data "dm;dm" --collect-data dnd_ingest --collect-all tabulate --onefile -c
+uv run pyinstaller main.spec
+if %errorlevel% neq 0 exit /b
 dist\main.exe
 pause
