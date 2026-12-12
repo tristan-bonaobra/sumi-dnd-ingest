@@ -12,4 +12,5 @@ def get_repo_root() -> Path:
     raise FileNotFoundError("Repository root (.git) not found.")
 
 REPO_ROOT = get_repo_root()
-DM_DIR = REPO_ROOT / "dm"
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", REPO_ROOT))
+DM_DIR = BUNDLE_DIR / "dm"
