@@ -24,7 +24,6 @@ htmlcov/
 # Build & Package Artifacts
 build/
 dist/
-*.spec
 *.egg-info/
 *.egg
 *.whl
