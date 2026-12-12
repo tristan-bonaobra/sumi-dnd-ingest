@@ -20,7 +20,6 @@ def extract_skills(scan_data, prefix, n_skills):
             skills.append({
                 "name": skill.get("name"),
                 "def": skill.get("description"),
-                "cd": None,
                 "ac_cost": skill.get("cost"),
             })
 
@@ -87,7 +86,7 @@ def insert_scans(scans):
                 logger.info(f"Inserting ability {new_ability["name"]}")
                 returned_ability_id = conn.execute(
                     text("""
-                        INSERT INTO ability(name, def, cd, ac_cost) VALUES (:name, :def, :cd, :ac_cost)
+                        INSERT INTO ability(name, def, ac_cost) VALUES (:name, :def, :ac_cost)
                         ON CONFLICT (name) DO UPDATE
                             SET name = EXCLUDED.name
                         RETURNING id;
@@ -95,7 +94,6 @@ def insert_scans(scans):
                     {
                         "name": new_ability["name"],
                         "def": new_ability["def"],
-                        "cd": new_ability["cd"],
                         "ac_cost": new_ability["ac_cost"]
                     }
                 ).scalar()

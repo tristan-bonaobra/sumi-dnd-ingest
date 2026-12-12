@@ -24,7 +24,6 @@ CREATE TABLE ability (
 	id SERIAL PRIMARY KEY,
 	name TEXT UNIQUE,
 	def TEXT,
-	cd INT,
 	ac_cost INT
 );
 
@@ -32,7 +31,6 @@ CREATE TABLE attack (
 	id SERIAL PRIMARY KEY,
 	name TEXT UNIQUE,
 	def TEXT,
-	cd INT,
 	ac_cost INT
 );
 
@@ -227,7 +225,6 @@ CREATE FUNCTION add_class_ability (
     for_class_id INT,
     new_name TEXT,
     new_def TEXT,
-    new_cd INT,
     new_ac_cost INT,
     new_target_type_name TEXT DEFAULT '<null>',
     new_effect_names TEXT[] DEFAULT ARRAY['<null>'],
@@ -239,7 +236,7 @@ CREATE FUNCTION add_class_ability (
         new_keyword TEXT;
     BEGIN
         new_effect_names := COALESCE(new_effect_names, ARRAY['<null>']);
-        INSERT INTO ability(name, def, cd, ac_cost) VALUES (new_name, new_def, new_cd, new_ac_cost) RETURNING id INTO new_ability_id;
+        INSERT INTO ability(name, def, ac_cost) VALUES (new_name, new_def, new_ac_cost) RETURNING id INTO new_ability_id;
         INSERT INTO class_ability(class_id, ability_id) VALUES (for_class_id, new_ability_id);
         INSERT INTO ability_target_type(ability_id, type_id) VALUES (new_ability_id, (SELECT id FROM target_type WHERE name = new_target_type_name));
         FOREACH new_effect_name IN ARRAY new_effect_names LOOP
@@ -257,7 +254,6 @@ CREATE FUNCTION add_class_attack (
     for_class_id INT,
     new_name TEXT,
     new_def TEXT,
-    new_cd INT,
     new_ac_cost INT,
     new_target_type_name TEXT DEFAULT '<null>',
     new_effect_names TEXT[] DEFAULT ARRAY['<null>'],
@@ -269,7 +265,7 @@ CREATE FUNCTION add_class_attack (
         new_keyword TEXT;
     BEGIN
         new_effect_names := COALESCE(new_effect_names, ARRAY['<null>']);
-        INSERT INTO attack(name, def, cd, ac_cost) VALUES (new_name, new_def, new_cd, new_ac_cost) RETURNING id INTO new_attack_id;
+        INSERT INTO attack(name, def, ac_cost) VALUES (new_name, new_def, new_ac_cost) RETURNING id INTO new_attack_id;
         INSERT INTO class_attack(class_id, attack_id) VALUES (for_class_id, new_attack_id);
         INSERT INTO attack_target_type(attack_id, type_id) VALUES (new_attack_id, (SELECT id FROM target_type WHERE name = new_target_type_name));
         FOREACH new_effect_name IN ARRAY new_effect_names LOOP
@@ -399,7 +395,6 @@ CREATE VIEW v_class_ability AS SELECT
     ability.name AS "Skill",
     target_type.name AS "Target Type",
     v_ability_effects.all AS "Effects",
-    ability.cd::text AS "CD",
     ability.ac_cost::text AS "AC",
     ability.def AS "Definition"
 FROM class
@@ -415,7 +410,6 @@ CREATE VIEW v_class_attack AS SELECT
     attack.name AS "Skill",
     target_type.name AS "Target Type",
     v_attack_effects.all AS "Effects",
-    attack.cd::text AS "CD",
     attack.ac_cost::text AS "AC",
     attack.def AS "Definition"
 FROM class
@@ -431,7 +425,6 @@ CREATE VIEW v_class_passive AS SELECT
     passive.name AS "Skill",
     target_type.name AS "Target Type",
     v_passive_effects.all AS "Effects",
-    '<null>' AS "CD",
     '<null>' AS "MP",
     passive.def AS "Definition"
 FROM class
@@ -447,7 +440,6 @@ CREATE VIEW v_class_finality AS SELECT
     finality.name AS "Skill",
     target_type.name AS "Target Type",
     v_finality_effects.all AS "Effects",
-    '<null>' AS "CD",
     '<null>' AS "MP",
     finality.def AS "Definition"
 FROM class
