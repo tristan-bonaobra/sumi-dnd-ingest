@@ -120,18 +120,15 @@ def insert_tags_for_skills(skill_type: SkillType):
     engine = db_engine.get_engine()
     with engine.connect() as conn:
         rows = conn.execute(text(f"SELECT * FROM {skill_type};")).fetchall()
-        n_rows = len(rows)
 
     i = 0
     for row in rows:
+        skill_name = getattr(row, "name", "<?>")
+        logger.info(f"Inserting tags for {skill_type} {skill_name}")
+
         if i == 0:
             logger.info(f"Reading system prompt ({len(SYSTEM_PROMPT.encode("utf-8"))} characters)")
-
         i += 1
-        progress = round((i / round(n_rows)) * 100)
-
-        skill_name = getattr(row, "name", "<?>")
-        logger.info(f"Inserting tags for {skill_type} {skill_name} ({progress}% progress)")
 
         bot_response = ollama.chat(
             model="llama3.2",
