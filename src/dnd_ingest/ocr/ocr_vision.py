@@ -136,7 +136,7 @@ class SkillVisible(BaseModel):
     # effect_type: Effect
 
 class SkillCost(BaseModel):
-    cost: Optional[int] = None
+    ac_cost: Optional[int] = None
 
 class ResourceSkillHidden(SkillHidden): pass
 class ResourceSkillVisible(SkillVisible, SkillCost): pass

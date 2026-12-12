@@ -20,7 +20,7 @@ def extract_skills(scan_data, prefix, n_skills):
             skills.append({
                 "name": skill.get("name"),
                 "def": skill.get("description"),
-                "ac_cost": skill.get("cost"),
+                "ac_cost": skill.get("ac_cost"),
             })
 
     return skills
