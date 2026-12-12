@@ -1,16 +1,15 @@
 import sys
-import tomllib
 from pathlib import Path
-from dnd_ingest.paths import REPO_ROOT
 
-BASE_DIR = Path(getattr(sys, "_MEIPASS", REPO_ROOT))
-CONFIG_FILE = BASE_DIR / "config.toml"
+def get_repo_root() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
 
-def load_config():
-    if not CONFIG_FILE.is_file():
-        raise FileNotFoundError(f"config.toml not found: {CONFIG_FILE}")
-    
-    with open(CONFIG_FILE, "rb") as f:
-        return tomllib.load(f)
+    current_path = Path(__file__).resolve()
+    for parent in current_path.parents:
+        if (parent / ".git").exists():
+            return parent
+    raise FileNotFoundError("Repository root (.git) not found.")
 
-CONFIG = load_config()
+REPO_ROOT = get_repo_root()
+DM_DIR = REPO_ROOT / "dm"
