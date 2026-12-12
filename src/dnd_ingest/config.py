@@ -1,8 +1,7 @@
-from pathlib import Path
 import tomllib
+from dnd_ingest.paths import REPO_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_FILE = PROJECT_ROOT / "config.toml"
+CONFIG_FILE = REPO_ROOT / "config.toml"
 
 def load_config():
     if not CONFIG_FILE.is_file():
