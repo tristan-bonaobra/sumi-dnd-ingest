@@ -117,14 +117,16 @@ SkillType = Literal["ability", "passive"]
 script_dir = Path(__file__).parent
 
 def insert_tags_for_skills(skill_type: SkillType):
+    n_skills = 0
     engine = db_engine.get_engine()
-    
+
     with engine.connect() as conn:
         rows = conn.execute(text(f"SELECT * FROM {skill_type};")).fetchall()
 
     for row in rows:
         skill_name = getattr(row, "name", "<?>")
         logger.info(f"Inserting tags for {skill_type} {skill_name}")
+        n_skills += 1
 
         bot_response = ollama.chat(
             model="llama3.2",
@@ -166,4 +168,4 @@ def insert_tags_for_skills(skill_type: SkillType):
 
             conn.commit()
 
-    logger.info(f"Finished inserting tags for {i} {skill_type} skills")
+    logger.info(f"Finished inserting tags for {n_skills} {skill_type} skills")
