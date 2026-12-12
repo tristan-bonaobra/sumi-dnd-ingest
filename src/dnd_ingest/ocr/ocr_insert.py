@@ -26,7 +26,7 @@ def extract_skills(scan_data, prefix, n_skills):
     return skills
 
 def insert_scans(scans):
-    n_classes_inserted
+    n_classes_inserted = 0
     n_skills_inserted = 0
 
     engine = db_engine.get_engine()
