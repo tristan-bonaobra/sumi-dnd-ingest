@@ -26,6 +26,7 @@ def extract_skills(scan_data, prefix, n_skills):
     return skills
 
 def insert_scans(scans):
+    n_classes_inserted
     n_skills_inserted = 0
 
     engine = db_engine.get_engine()
@@ -50,6 +51,7 @@ def insert_scans(scans):
                 """),
                 {"name": class_name}
             ).scalar()
+            n_classes_inserted += 1
 
             # Insert passives
             passives = extract_skills(scan_data, "passive", n_skills=2)
@@ -168,7 +170,7 @@ def insert_scans(scans):
                 )
                 n_skills_inserted += 1
 
-    logger.info(f"Finished inserting {n_skills_inserted} skills")
+    logger.info(f"Finished inserting {n_skills_inserted} skills from {n_classes_inserted} classes")
 
 def insert_keywords_for_skill_type(skill_type: SkillType):
     logger.info(f"Inserting keywords for {skill_type}")
