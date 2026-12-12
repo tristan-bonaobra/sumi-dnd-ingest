@@ -2,14 +2,13 @@
 #   DEPENDENCIES AND VARIABLES
 #-----------------------------------------------------------------------------------------------
 
-from dnd_ingest.paths import REPO_ROOT
+from dnd_ingest.paths import REPO_ROOT, DM_DIR
 from dnd_ingest.config import CONFIG
 from loguru import logger
 from pathlib import Path
 from PIL import Image
 import pdfplumber
 
-DM_DIR = REPO_ROOT / "dm"
 EXTRACTED_IMAGES_DIR = REPO_ROOT / "extracted_images"
 
 class_template_path = DM_DIR / CONFIG["CLASS_TEMPLATE"]
