@@ -53,7 +53,7 @@ The program accepts a small margin of error when searching for class cards by th
 ## Gallery
 
 <table>
-  <tr>
+  <tr valign="bottom">
     <td align="center" width="33%">
       <img src="assets/dm_media.png" alt="Image 1" width="100%" />
       <br />
