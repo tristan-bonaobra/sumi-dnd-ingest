@@ -50,6 +50,28 @@ The process can take a long time, often surpassing 30 minutes, especially on low
 
 The program accepts a small margin of error when searching for class cards by their ratio. It does not automatically use Canva's REST API to extract the live page. I decided on static snapshots for the sake of stability.
 
+## Gallery
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="assets/dm_media.png" alt="Image 1" width="100%" />
+      <br />
+      <sub><i>Example dm/ media</i></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/extracted_images.png" alt="Image 2" width="100%" />
+      <br />
+      <sub><i>Example image extracts</i></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/output.png" alt="Image 3" width="100%" />
+      <br />
+      <sub><i>Example terminal output</i></sub>
+    </td>
+  </tr>
+</table>
+
 ## Credits
 
 Tristan Bonaobra (Author)
