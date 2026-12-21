@@ -57,17 +57,17 @@ The program accepts a small margin of error when searching for class cards by th
     <td align="center" width="33%">
       <img src="assets/dm_media.png" alt="Image 1" width="100%" />
       <br />
-      <sub><i>Example dm/ media</i></sub>
+      <sub><i>dm/ media</i></sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/extracted_images.png" alt="Image 2" width="100%" />
       <br />
-      <sub><i>Example image extracts</i></sub>
+      <sub><i>Image extracts</i></sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/output.png" alt="Image 3" width="100%" />
       <br />
-      <sub><i>Example terminal output</i></sub>
+      <sub><i>Terminal output</i></sub>
     </td>
   </tr>
 </table>
