@@ -30,14 +30,23 @@ def create_readonly_role():
             conn.rollback()
 
         # Guardrails
-        conn.execute(text("""
-            GRANT pg_read_all_data TO readonly;
-            ALTER ROLE readonly SET default_transaction_read_only = on;
-            ALTER ROLE readonly SET statement_timeout = '2000';
-            ALTER ROLE readonly SET idle_in_transaction_session_timeout = '5000';
-            ALTER ROLE readonly SET lock_timeout = '1000';
-            ALTER ROLE readonly CONNECTION LIMIT 5;
-        """))
+        statements = [
+            # Access
+            "GRANT CONNECT ON DATABASE neondb TO readonly",
+            "GRANT USAGE ON SCHEMA public TO readonly",
+            "GRANT SELECT ON ALL TABLES IN SCHEMA public TO readonly",
+            "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO readonly",
+            "ALTER ROLE readonly SET default_transaction_read_only = on",
+
+            # Load
+            "ALTER ROLE readonly SET statement_timeout = '2000'",
+            "ALTER ROLE readonly SET idle_in_transaction_session_timeout = '5000'",
+            "ALTER ROLE readonly SET lock_timeout = '1000'",
+            "ALTER ROLE readonly CONNECTION LIMIT 5",
+        ]
+
+        for statement in statements:
+            conn.execute(text(statement))
 
         conn.commit()
 
