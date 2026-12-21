@@ -1,4 +1,9 @@
+# Image extractor
 TEMPLATE_TO_PDF_MAX_ERROR_PPI = 1.0
+
+# AI
+AI_MAX_RETRIES = 3
+AI_TIMEOUT_SEC = 120
 
 # Files in dm/
 EXTRACT_FILES = ["classes.pdf"]

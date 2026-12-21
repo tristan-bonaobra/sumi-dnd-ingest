@@ -1,3 +1,4 @@
+from dnd_ingest.config import CONFIG
 from dnd_ingest.db import db_engine
 from sqlalchemy import text
 from typing import Literal
@@ -5,7 +6,9 @@ from loguru import logger
 from pathlib import Path
 from enum import Enum
 import ollama
+import httpx
 import json
+import time
 
 # -----------------------------------------------------------------------------------------------
 #   SEED DIMENSION TABLES
@@ -80,7 +83,7 @@ def get_response_format():
     }
 
 # -----------------------------------------------------------------------------------------------
-#   TAGGING
+#   AI STUFF
 # -----------------------------------------------------------------------------------------------
 
 SYSTEM_PROMPT = """
@@ -113,6 +116,36 @@ Persuasion (Influences motive, feelings, or speech)
 Any (Enables any possible effect, e.g. luck and roll chances)
 <null> (No or unknown effect)"""
 
+def get_bot_response(row):
+    timeout = CONFIG["AI_TIMEOUT_SEC"]
+    max_retries = CONFIG["AI_MAX_RETIRES"]
+    client = ollama.Client(timeout=timeout)
+
+    for attempt in range(1, max_retries + 1):
+        try:
+            response = client.chat(
+                model="llama3.2",
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": getattr(row, "def")},
+                ],
+                format=get_response_format(),
+                options={
+                    "temperature": 0.1 * (attempt - 1),
+                    "seed": (0 if attempt == 1 else None),
+                },
+            )
+            return json.loads(response.message.content)
+
+        except (httpx.TimeoutException, json.JSONDecodeError) as e:
+            if attempt == max_retries:
+                raise RuntimeError(f"Ollama failed after {max_retries} attempts: {e}") from e
+            time.sleep(1)
+
+# -----------------------------------------------------------------------------------------------
+#   DB STUFF
+# -----------------------------------------------------------------------------------------------
+
 SkillType = Literal["ability", "passive"]
 script_dir = Path(__file__).parent
 
@@ -128,19 +161,7 @@ def insert_tags_for_skills(skill_type: SkillType):
         logger.info(f"Inserting tags for {skill_type} {skill_name}")
         n_skills_processed += 1
 
-        bot_response = ollama.chat(
-            model="llama3.2",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": getattr(row, "def")}
-            ],
-            format=get_response_format(),
-            options={
-                "temperature": 0,
-                "seed": 0,
-            },
-        )
-        bot_response = json.loads(bot_response.message.content)
+        bot_response = get_bot_response(row)
 
         with engine.connect() as conn:
             conn.execute(
