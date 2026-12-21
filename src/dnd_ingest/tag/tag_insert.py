@@ -119,9 +119,13 @@ Any (Enables any possible effect, e.g. luck and roll chances)
 def get_bot_response(row):
     timeout = CONFIG["AI_TIMEOUT_SEC"]
     max_retries = CONFIG["AI_MAX_RETRIES"]
+    temp_per_attempt = CONFIG["AI_TEMP_PER_ATTEMPT"]
     client = ollama.Client(timeout=timeout)
 
     for attempt in range(1, max_retries + 1):
+        if attempt > 1:
+            logger.info(f"\tOllama failed. Retrying...")
+
         try:
             response = client.chat(
                 model="llama3.2",
@@ -131,7 +135,7 @@ def get_bot_response(row):
                 ],
                 format=get_response_format(),
                 options={
-                    "temperature": 0.1 * (attempt - 1),
+                    "temperature": temp_per_attempt * (attempt - 1),
                     "seed": (0 if attempt == 1 else None),
                 },
             )
@@ -139,8 +143,10 @@ def get_bot_response(row):
 
         except (httpx.TimeoutException, json.JSONDecodeError) as e:
             if attempt == max_retries:
-                raise RuntimeError(f"Ollama failed after {max_retries} attempts: {e}") from e
-            time.sleep(1)
+                logger.info(f"Ollama failed after {max_retries} attempts: {e}")
+                return None
+            else:
+                time.sleep(1)
 
 # -----------------------------------------------------------------------------------------------
 #   DB STUFF
@@ -162,6 +168,7 @@ def insert_tags_for_skills(skill_type: SkillType):
         n_skills_processed += 1
 
         bot_response = get_bot_response(row)
+        if not bot_response: continue
 
         with engine.connect() as conn:
             conn.execute(
