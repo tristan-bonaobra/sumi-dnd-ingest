@@ -143,7 +143,7 @@ def get_bot_response(row):
 
         except (httpx.TimeoutException, json.JSONDecodeError) as e:
             if attempt == max_retries:
-                logger.info(f"Ollama failed after {max_retries} attempts: {e}")
+                logger.info(f"\tOllama failed after {max_retries} attempts: {e}")
                 return None
             else:
                 time.sleep(1)
