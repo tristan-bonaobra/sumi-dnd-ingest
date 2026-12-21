@@ -1,3 +1,4 @@
+from loguru import logger
 import traceback
 
 def main():
@@ -9,6 +10,8 @@ def main():
     ocr_insert.insert_all()
     tag_insert.seed_tags()
     tag_insert.insert_tags_for_all_skills()
+
+    logger.info("Ingestion complete!")
 
 if __name__ == "__main__":
     try:
