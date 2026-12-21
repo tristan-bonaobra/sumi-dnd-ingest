@@ -118,7 +118,7 @@ Any (Enables any possible effect, e.g. luck and roll chances)
 
 def get_bot_response(row):
     timeout = CONFIG["AI_TIMEOUT_SEC"]
-    max_retries = CONFIG["AI_MAX_RETIRES"]
+    max_retries = CONFIG["AI_MAX_RETRIES"]
     client = ollama.Client(timeout=timeout)
 
     for attempt in range(1, max_retries + 1):
